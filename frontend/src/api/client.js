@@ -1,8 +1,7 @@
 import axios from 'axios';
 
-// URL del backend. En desarrollo apunta a localhost:4000 (donde corre nuestro servidor Express).
 const api = axios.create({
-  baseURL: 'http://localhost:4000/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
 });
 
 // Antes de cada petición, si hay un token de admin guardado, lo mandamos automáticamente.

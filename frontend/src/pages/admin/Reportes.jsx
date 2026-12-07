@@ -13,6 +13,7 @@ export default function Reportes() {
   const [reporte, setReporte] = useState(null);
   const [mesSeleccionado, setMesSeleccionado] = useState(null);
   const [desglose, setDesglose] = useState(null);
+  const [predicciones, setPredicciones] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [cargandoDesglose, setCargandoDesglose] = useState(false);
   const [error, setError] = useState('');
@@ -21,10 +22,14 @@ export default function Reportes() {
     setCargando(true);
     setMesSeleccionado(null);
     setDesglose(null);
+    setPredicciones(null);
     api.get('/reportes/ingresos', { params: { anio } })
       .then((res) => setReporte(res.data))
       .catch(() => setError('No pudimos cargar el reporte.'))
       .finally(() => setCargando(false));
+    api.get('/reportes/predicciones', { params: { anio } })
+      .then((res) => setPredicciones(res.data))
+      .catch(() => setPredicciones(null));
   }, [anio]);
 
   function verDesglose(mes) {
@@ -124,6 +129,37 @@ export default function Reportes() {
                 <div className="text-soft">Promedio por cita</div>
               </div>
             </div>
+
+            {predicciones && (
+              <section className="prediction-panel mt-24" aria-label="Predicción con aprendizaje automático">
+                <div>
+                  <div className="hero-eyebrow">Aprendizaje automático</div>
+                  <h3>Predicción del siguiente mes</h3>
+                  <p>
+                    Con {predicciones.observaciones} citas completadas, el modelo estima
+                    {' '}{predicciones.prediccionCitas.prediccion} citas.
+                  </p>
+                </div>
+                <div className="prediction-metrics">
+                  <div>
+                    <strong>{predicciones.prediccionCitas.prediccion}</strong>
+                    <span>Citas esperadas</span>
+                  </div>
+                  <div>
+                    <strong>{formatoPrecio(predicciones.prediccionIngresos.prediccion)}</strong>
+                    <span>Ingresos estimados</span>
+                  </div>
+                  <div>
+                    <strong>{predicciones.prediccionCitas.confianza}%</strong>
+                    <span>Confianza de la tendencia</span>
+                  </div>
+                </div>
+                <p className="prediction-method">
+                  Modelo: {predicciones.modelo}. Tendencia de citas: {predicciones.prediccionCitas.tendencia}.
+                  {' '}Datos tratados: {predicciones.tratamientoDatos.limpieza}
+                </p>
+              </section>
+            )}
 
             <h3 className="mt-40 no-print">Ingresos por mes</h3>
             <p className="text-soft no-print" style={{ marginTop: -6 }}>Haz clic en un mes para ver el detalle por servicio y por profesional.</p>

@@ -44,7 +44,13 @@ export default function Home() {
             {servicios.map((s) => (
               <div className="service-card" key={s.id}>
                 {s.imagenUrl && (
-                  <img className="service-card-image" src={s.imagenUrl} alt={s.nombre} loading="lazy" />
+                  <img
+                    className="service-card-image"
+                    src={s.imagenUrl}
+                    alt={s.nombre}
+                    loading="lazy"
+                    onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                  />
                 )}
                 <div className="service-card-body">
                   <h3 style={{ margin: 0 }}>{s.nombre}</h3>

@@ -394,6 +394,54 @@ button, input, select, textarea {
   margin-bottom: 2px;
 }
 
+.prediction-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.2fr) 2fr;
+  gap: 20px;
+  background: linear-gradient(135deg, #fff 0%, var(--color-primary-soft) 100%);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.prediction-panel h3 {
+  margin-bottom: 6px;
+}
+
+.prediction-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.prediction-metrics div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+
+.prediction-metrics strong {
+  color: var(--color-primary-dark);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.prediction-metrics span {
+  color: var(--color-text-soft);
+  font-size: 0.78rem;
+}
+
+.prediction-method {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.78rem;
+}
+
 .revenue-chart {
   display: flex;
   align-items: flex-end;
@@ -657,4 +705,6 @@ th { color: var(--color-text-soft); font-weight: 500; font-size: 0.8rem; }
   .hero h1 { font-size: 2.1rem; }
   .hero-inner { padding: 48px 24px 40px; }
   .list-item { flex-direction: column; align-items: flex-start; }
+  .prediction-panel { grid-template-columns: 1fr; }
+  .prediction-metrics { grid-template-columns: 1fr; }
 }
