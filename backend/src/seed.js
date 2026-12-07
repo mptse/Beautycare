@@ -6,7 +6,7 @@
 
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
-const { sequelize, Admin, Servicio, Profesional, Horario } = require('./models');
+const { sequelize, Admin, Cliente, Servicio, Profesional, Horario, Cita } = require('./models');
 
 async function seed() {
   // force:true elimina las tablas existentes y las vuelve a crear (solo para desarrollo)
@@ -20,14 +20,14 @@ async function seed() {
     email: 'admin@beautycare.com',
     password: passwordHash,
   });
-  console.log('Admin creado -> email: admin@beautycare.com / password: admin123');
+  console.log('Admin de demostración creado.');
 
   // --- Servicios de ejemplo ---
   const servicios = await Servicio.bulkCreate([
-    { nombre: 'Manicura clásica', descripcion: 'Limado, cutícula y esmaltado tradicional', precio: 25000, duracionMinutos: 45, imagenUrl: 'https://picsum.photos/seed/manicura-clasica/600/450' },
-    { nombre: 'Manicura semipermanente', descripcion: 'Esmaltado de larga duración con secado UV', precio: 40000, duracionMinutos: 60, imagenUrl: 'https://picsum.photos/seed/manicura-semi/600/450' },
-    { nombre: 'Limpieza facial profunda', descripcion: 'Limpieza, exfoliación e hidratación', precio: 60000, duracionMinutos: 75, imagenUrl: 'https://picsum.photos/seed/facial-limpieza/600/450' },
-    { nombre: 'Tratamiento antiedad', descripcion: 'Tratamiento facial con masaje y serum', precio: 90000, duracionMinutos: 90, imagenUrl: 'https://picsum.photos/seed/facial-antiedad/600/450' },
+    { nombre: 'Manicura clásica', descripcion: 'Limado, cutícula y esmaltado tradicional', precio: 25000, duracionMinutos: 45, imagenUrl: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=85' },
+    { nombre: 'Manicura semipermanente', descripcion: 'Esmaltado de larga duración con secado UV', precio: 40000, duracionMinutos: 60, imagenUrl: 'https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=800&q=85' },
+    { nombre: 'Limpieza facial profunda', descripcion: 'Limpieza, exfoliación e hidratación', precio: 60000, duracionMinutos: 75, imagenUrl: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=85' },
+    { nombre: 'Tratamiento antiedad', descripcion: 'Tratamiento facial con masaje y serum', precio: 90000, duracionMinutos: 90, imagenUrl: 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=800&q=85' },
   ]);
   console.log(`${servicios.length} servicios creados.`);
 
@@ -52,6 +52,33 @@ async function seed() {
   }
   await Horario.bulkCreate(horarios);
   console.log(`${horarios.length} horarios creados.`);
+
+  // --- Datos históricos de ejemplo para reportes y aprendizaje automático ---
+  const clientes = await Cliente.bulkCreate([
+    { nombre: 'Andrea Pérez', telefono: '3001112233', email: 'andrea@example.com' },
+    { nombre: 'María Torres', telefono: '3002223344', email: 'maria@example.com' },
+    { nombre: 'Valentina Díaz', telefono: '3003334455', email: 'valentina@example.com' },
+  ]);
+
+  const citasHistoricas = [];
+  const anioEjemplo = new Date().getFullYear();
+  for (let mes = 1; mes <= 11; mes++) {
+    const cantidad = 3 + ((mes * 2) % 5);
+    for (let i = 0; i < cantidad; i++) {
+      const servicio = servicios[(i + mes) % servicios.length];
+      const profesional = profesionales[i % profesionales.length];
+      citasHistoricas.push({
+        clienteId: clientes[i % clientes.length].id,
+        profesionalId: profesional.id,
+        servicioId: servicio.id,
+        fecha: `${anioEjemplo}-${String(mes).padStart(2, '0')}-${String(3 + (i * 2)).padStart(2, '0')}`,
+        hora: ['09:00', '11:00', '14:00', '16:00'][i % 4],
+        estado: 'completada',
+      });
+    }
+  }
+  await Cita.bulkCreate(citasHistoricas);
+  console.log(`${citasHistoricas.length} citas históricas creadas para demostración.`);
 
   console.log('\n✅ Seed completado con éxito.');
   process.exit(0);

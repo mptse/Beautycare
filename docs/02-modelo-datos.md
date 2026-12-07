@@ -29,6 +29,8 @@ Servicios ofrecidos (manicura, tratamiento facial, etc.)
 | descripcion | String | Detalle del servicio |
 | precio | Float | Precio en la moneda local |
 | duracionMinutos | Int | Duración estimada |
+| activo | Boolean | Si aparece disponible para los clientes |
+| imagenUrl | String (opcional) | URL pública de la imagen |
 
 ### Profesional
 Personas que prestan los servicios.
@@ -56,7 +58,8 @@ Reserva concreta hecha por un cliente.
 | clienteId | Int (FK) | Cliente que reserva |
 | profesionalId | Int (FK) | Profesional asignado |
 | servicioId | Int (FK) | Servicio solicitado |
-| fecha | DateTime | Fecha y hora de la cita |
+| fecha | DateOnly | Fecha de la cita (`YYYY-MM-DD`) |
+| hora | String | Hora de inicio (`HH:mm`) |
 | estado | String | pendiente / confirmada / cancelada / completada |
 
 ## 2. Relaciones
@@ -72,4 +75,4 @@ Cliente 1---N Cita N---1 Profesional 1---N Horario
                 Cita N---1 Servicio
 ```
 
-Este modelo se implementó usando **Sequelize ORM** sobre **SQLite** (desarrollo, archivo `database.sqlite`), migrable a PostgreSQL en producción cambiando el `dialect` en `src/config/database.js` sin tocar el resto del código.
+Este modelo se implementó usando **Sequelize ORM** sobre **SQLite** (desarrollo, archivo `backend/database.sqlite`), migrable a PostgreSQL en producción ajustando el dialecto y la configuración en `backend/src/config/database.js`; la migración requiere validar compatibilidad de datos y tipos.

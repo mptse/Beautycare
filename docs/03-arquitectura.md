@@ -5,7 +5,7 @@
 ```
 ┌─────────────────────┐        HTTP/JSON        ┌──────────────────────┐
 │   FRONTEND (React)  │ ───────────────────────► │   BACKEND (Express)  │
-│   localhost:5173     │ ◄─────────────────────── │   localhost:4000      │
+│   Vite (5173+)       │ ◄─────────────────────── │   localhost:4000      │
 │                       │                          │                       │
 │  - Sitio cliente      │                          │  - API REST           │
 │  - Panel admin        │                          │  - Reglas de negocio  │
@@ -21,6 +21,7 @@
 ```
 
 El frontend nunca habla directo con la base de datos: siempre pasa por la API del backend, que es quien valida las reglas de negocio (por ejemplo, que no se agende una cita en un horario ya ocupado).
+En desarrollo, el proxy del servidor Vite reenvía `/api` a Express en `http://localhost:4000`; esto evita depender del puerto alternativo asignado al frontend.
 
 ## 2. ¿Por qué esta arquitectura?
 
@@ -41,10 +42,12 @@ beautycare/
 │   │   ├── models/               Definición de las tablas (Sequelize)
 │   │   ├── controllers/          Lógica de cada funcionalidad
 │   │   ├── routes/               URLs de la API y a qué controlador llaman
-│   │   ├── middleware/auth.js    Verifica el token del admin
-│   │   ├── seed.js               Datos de ejemplo
+│   │   ├── middleware/           Autenticación y límites de solicitudes
+│   │   ├── services/              Limpieza de datos y regresión lineal
+│   │   ├── seed.js               Datos de ejemplo (recrea las tablas)
 │   │   └── server.js             Arranca el servidor Express
-│   └── .env                      Configuración (puerto, clave secreta)
+│   ├── test/                     Pruebas unitarias
+│   └── .env                      Configuración local (no versionada)
 │
 └── frontend/
     └── src/
@@ -52,7 +55,7 @@ beautycare/
         ├── context/AuthContext.jsx  Sesión del administrador
         ├── components/           Navbar, protección de rutas
         ├── pages/cliente/         Home, Reservar, Cancelar
-        ├── pages/admin/           Login, Citas, Servicios, Profesionales
+        ├── pages/admin/           Login, Citas, Servicios, Profesionales, Reportes
         ├── styles/index.css       Diseño visual (colores, tipografía)
         └── App.jsx                Define las URLs (rutas) de la app
 ```
@@ -70,3 +73,11 @@ beautycare/
 1. Inicia sesión en `/admin/login` → `POST /api/auth/login` devuelve un token.
 2. Ese token se guarda en el navegador y se envía automáticamente en cada petición a rutas protegidas (interceptor en `frontend/src/api/client.js`).
 3. Desde el panel puede: ver y filtrar citas, cambiar su estado, crear/editar/eliminar servicios y profesionales, y definir los horarios de cada profesional.
+
+## 6. Reportes, tratamiento de datos y aprendizaje automático
+
+- Los reportes usan únicamente citas en estado `completada` para representar ingresos realizados.
+- `backend/src/services/mlDataService.js` normaliza valores numéricos, filtra fechas con formato esperado y agrupa las citas por mes.
+- El endpoint `GET /api/reportes/predicciones` requiere autenticación y aplica regresión lineal sobre las series mensuales de citas e ingresos.
+- El resultado incluye demanda estimada, ingresos estimados, tendencia y confianza.
+- El modelo es explicable y opera sobre datos históricos agregados. No realiza diagnósticos ni garantiza resultados futuros.

@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
 const { Cita, Servicio, Profesional } = require('../models');
+const { limpiarMeses, agruparCitasPorMes, predecirSerie } = require('../services/mlDataService');
 
 const NOMBRES_MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -104,4 +105,47 @@ async function ingresosPorMes(req, res) {
   }
 }
 
-module.exports = { ingresosPorAnio, ingresosPorMes };
+/**
+ * GET /api/reportes/predicciones?anio=2026
+ * Regresión lineal sobre citas completadas para estimar demanda e ingresos del siguiente mes.
+ * Es un modelo explicable, no sustituye decisiones clínicas ni garantiza resultados futuros.
+ */
+async function predicciones(req, res) {
+  try {
+    const anio = parseInt(req.query.anio) || new Date().getFullYear();
+    const citas = await Cita.findAll({
+      where: {
+        estado: 'completada',
+        fecha: { [Op.between]: [`${anio}-01-01`, `${anio}-12-31`] },
+      },
+      include: [{ model: Servicio }],
+      attributes: ['id', 'fecha', 'hora', 'estado'],
+    });
+
+    const meses = limpiarMeses(agruparCitasPorMes(citas, anio));
+    const demanda = predecirSerie(meses, 'cantidadCitas');
+    const ingresos = predecirSerie(meses, 'totalIngresos');
+    const observaciones = meses.reduce((total, mes) => total + mes.cantidadCitas, 0);
+
+    res.json({
+      anio,
+      modelo: 'Regresión lineal sobre series mensuales',
+      observaciones,
+      siguienteMes: anio === new Date().getFullYear()
+        ? (new Date().getMonth() + 1) % 12 + 1
+        : 1,
+      prediccionCitas: demanda,
+      prediccionIngresos: ingresos,
+      tratamientoDatos: {
+        limpieza: 'Fechas válidas, valores negativos convertidos a cero y registros duplicados eliminados.',
+        agregacion: 'Citas completadas agrupadas por mes.',
+        limitacion: 'Disponible desde datos reales; no sustituye la validación operativa.',
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error al calcular las predicciones.' });
+  }
+}
+
+module.exports = { ingresosPorAnio, ingresosPorMes, predicciones };

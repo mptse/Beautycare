@@ -6,10 +6,18 @@
 const { Sequelize } = require('sequelize');
 const path = require('path');
 
-const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: path.join(__dirname, '..', '..', 'database.sqlite'),
-  logging: false, // poner console.log para ver las consultas SQL generadas
-});
+const databaseUrl = process.env.DATABASE_URL;
+
+const sequelize = databaseUrl
+  ? new Sequelize(databaseUrl, {
+      dialect: 'postgres',
+      logging: false,
+      pool: { max: 5, min: 0, idle: 10000 },
+    })
+  : new Sequelize({
+      dialect: 'sqlite',
+      storage: path.join(__dirname, '..', '..', 'database.sqlite'),
+      logging: false,
+    });
 
 module.exports = sequelize;

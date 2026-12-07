@@ -5,9 +5,12 @@
   "main": "index.js",
   "scripts": {
     "seed": "node src/seed.js",
+    "db:init": "node src/initDatabase.js",
+    "db:migrate:demo": "node src/migrateSqliteToPostgres.js --apply",
+    "db:migrate:preview": "node src/migrateSqliteToPostgres.js",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +23,8 @@
     "express-rate-limit": "^8.7.0",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
+    "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.8",
     "sqlite3": "^6.0.1"
   }
